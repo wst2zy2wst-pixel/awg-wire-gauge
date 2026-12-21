@@ -101,3 +101,5 @@ The [CSV](awg-chart.csv) and table use the same precision. The row labeled 0 is 
 ## License
 
 The [MIT license](LICENSE) covers this repository, including the generated table. The website source and branding are outside its scope.
+
+See also: [12V DC Voltage Drop Calculator](https://github.com/wst2zy2wst-pixel/12v-dc-voltage-drop-calculator) to compare voltage loss across wire gauges for a given current and cable run.

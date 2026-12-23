@@ -1,0 +1,60 @@
+name: AWG package
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested package to PyPI
+        required: true
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'wst2zy2wst-pixel/awg-wire-gauge'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test, build and check distributions
+        run: |
+          python -m unittest -v test_awg
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install --no-deps dist/*.whl
+          python -I -c 'from awg_wire_gauge import CHART, dimensions, nearest_area; assert len(CHART) == 44 and all(nearest_area(dimensions(w.awg).area_mm2) == w for w in CHART)'
+          python -I -m awg_wire_gauge > module.csv
+          awg-wire-gauge > cli.csv
+          cmp awg-chart.csv module.csv
+          cmp awg-chart.csv cli.csv
+          sha256sum dist/*
+      - uses: actions/upload-artifact@v5
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/awg-wire-gauge/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

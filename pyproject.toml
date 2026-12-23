@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "awg-wire-gauge"
+version = "1.0.0"
+description = "Convert AWG labels to nominal diameter and area, find the nearest gauge, and export 44 sizes as CSV."
+requires-python = ">=3.8"
+authors = [{name = "AWG Tools contributors"}]
+readme = "PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["awg", "wire", "gauge", "electronics", "conversion"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://awgtools.com/"
+Repository = "https://github.com/wst2zy2wst-pixel/awg-wire-gauge"
+Issues = "https://github.com/wst2zy2wst-pixel/awg-wire-gauge/issues"
+"Wire gauge chart" = "https://awgtools.com/wire-gauge-chart/"
+
+[project.scripts]
+awg-wire-gauge = "awg_wire_gauge.__main__:main"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/awg.py", "/awg-chart.csv", "/test_awg.py", "/__init__.py", "/__main__.py",
+  "/CITATION.cff", "/README.md", "/PYPI.md", "/LICENSE", "/pyproject.toml",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["awg.py", "awg-chart.csv", "__init__.py", "__main__.py"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "awg_wire_gauge"

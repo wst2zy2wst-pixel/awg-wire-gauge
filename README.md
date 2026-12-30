@@ -1,24 +1,42 @@
-**[Live AWG to mm² converter](https://awgtools.com/) · Printable gauge charts ([A4 PDF](https://awgtools.com/assets/awg-a4.pdf) / [US Letter PDF](https://awgtools.com/assets/awg-letter.pdf))**
+# AWG to mm² converter and wire gauge chart
 
-# AWG wire gauge data and converter
+Use the [wire gauge converter on awgtools.com](https://awgtools.com/) for a single lookup, or import the Python module to convert a parts list offline. It covers 44 sizes from 4/0 through 40 AWG and has no runtime dependencies.
 
-A small Python reference implementation and a [44-row CSV](awg-chart.csv) for the [AWG Tools conversion chart](https://awgtools.com/wire-gauge-chart/). Use the CSV in a spreadsheet or import the module without installing dependencies.
+[44-row CSV](awg-chart.csv) · [Table below](#awg-conversion-chart) · [Interactive chart](https://awgtools.com/wire-gauge-chart/) · Printable PDFs ([A4](https://awgtools.com/assets/awg-a4.pdf) / [US Letter](https://awgtools.com/assets/awg-letter.pdf))
 
-For a quick lookup, **12 AWG ≈ 3.309 mm²** with a nominal diameter of **2.053 mm**. [Jump to all 44 sizes](#awg-conversion-chart). Print the PDF at 100% and check its 50 mm scale bar before comparing sizes.
+For example, **12 AWG** has a nominal bare diameter of **2.053 mm** and an area of **3.309 mm²**. Print at 100% and verify the 50 mm scale bar before comparing sizes.
 
-## Examples
+## Python quick start
 
-```python
-from awg import dimensions, nearest_area
+Install [awg-wire-gauge from PyPI](https://pypi.org/project/awg-wire-gauge/) with Python 3.8 or later.
 
-wire = dimensions(12)
-print(round(wire.diameter_mm, 3))  # 2.053
-print(round(wire.area_mm2, 3))     # 3.309
-print(dimensions("0000").awg)     # 4/0
-print(nearest_area(2.5).awg)       # 13
+```sh
+python -m pip install awg-wire-gauge
+python -m awg_wire_gauge > gauges.csv
 ```
 
-Keep the original metric input when passing it to another calculation. A 2.5 mm² area is close to 13 AWG, whose nominal area is about 2.624 mm². The two values differ by roughly 5%.
+```python
+from awg_wire_gauge import dimensions, nearest_area
+
+wire = dimensions(22)
+print(f"{wire.diameter_mm:.3f} mm, {wire.area_mm2:.4f} mm²")  # 0.644 mm, 0.3255 mm²
+print(dimensions("0000").awg)  # 4/0
+print(nearest_area(2.5).awg)    # 13
+```
+
+From a source checkout, use `from awg import dimensions, nearest_area` instead. For a 2.5 mm² conductor, keep 2.5 mm² in subsequent calculations. The closest gauge, 13 AWG, has a nominal area of 2.624 mm², about 5% larger.
+
+## 22 AWG in a Belden 8451 cable
+
+A harness drawing needs both the conductor size and the outside diameter of the cable. The [Belden 8451 data sheet](https://catalog.belden.com/techdata/EN/8451_techdata.pdf) specifies a pair of 22 AWG conductors, each made of seven 30 AWG strands. Which diameter goes on the drawing?
+
+| Drawing field | Nominal value | Source |
+| --- | ---: | --- |
+| Solid round reference for 22 AWG | 0.644 mm | `dimensions(22).diameter_mm` |
+| Outside diameter of one insulated core | 1.2 mm | Belden insulation data |
+| Outside diameter of the complete cable | 3.51 mm | Belden outer jacket data |
+
+Record **22 AWG** for each signal conductor and **3.51 mm** for the cable OD. The 0.644 mm result describes a solid reference wire. The stranded bundle, insulation and jacket have different dimensions.
 
 ## Geometry
 
@@ -45,7 +63,7 @@ python3 -m unittest -v
 python3 awg.py > generated.csv
 ```
 
-Tests cover the gauge endpoints, aliases, all 44 round trips, invalid input and byte-for-byte CSV reproducibility. Use the [interactive converter](https://awgtools.com/) to explore individual sizes.
+Tests cover the gauge endpoints, aliases, all 44 round trips, invalid input and byte-for-byte CSV reproducibility.
 
 ## AWG conversion chart
 

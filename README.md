@@ -6,6 +6,8 @@ Use the [wire gauge converter on awgtools.com](https://awgtools.com/) for a sing
 
 For example, **12 AWG** has a nominal bare diameter of **2.053 mm** and an area of **3.309 mm²**. Print at 100% and verify the 50 mm scale bar before comparing sizes.
 
+To match a harness drawing to a metric parts list, [22 AWG to mm²](https://awgtools.com/22-awg-to-mm2/) gives a nominal conductor area of 0.326 mm². For a metric cable, [16 mm² to AWG](https://awgtools.com/16-mm2-to-awg/) gives 5 AWG as the nearest size by area.
+
 ## Python quick start
 
 Install [awg-wire-gauge from PyPI](https://pypi.org/project/awg-wire-gauge/) with Python 3.8 or later.
